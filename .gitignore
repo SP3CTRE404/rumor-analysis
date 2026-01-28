@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+renv/
+.env
+
+# Node.js (Frontend)
+node_modules/
+dist/
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# IGNORE HEAVY AI MODELS
+model/
+models/
+*.bin
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.h5
+
+# IGNORE DATASETS
+data/
+dataset/
+datasets/
+*.csv
+*.jsonl
+*.parquet
+*.pkl
