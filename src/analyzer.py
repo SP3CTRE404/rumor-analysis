@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 class RumorAnalyzer:
     def __init__(self, model_path=None):
-        # Force CPU to save VRAM
+        
         self.device = torch.device("cpu")
         
         if model_path is None:
@@ -26,8 +26,8 @@ class RumorAnalyzer:
             if os.path.exists(self.model_path):
                 self.tokenizer = AutoTokenizer.from_pretrained(self.model_path)
                 self.model = RobertaForSequenceClassification.from_pretrained(self.model_path)
-                # FIX: Suppress linter error for PyTorch .to() method
-                self.model.to(self.device) # type: ignore
+                
+                self.model.to(self.device)
                 logger.info("✅ Local Severity Model loaded")
             else:
                 logger.warning(f"⚠️ Model not found at {self.model_path}. Using default weights.")
@@ -67,7 +67,6 @@ class RumorAnalyzer:
             "rioting and civil unrest"
         ]
         
-        # 2. Zero-Shot Security Check
         try:
             security_check: Any = self.security_classifier(text, threat_labels)
             
@@ -80,7 +79,6 @@ class RumorAnalyzer:
         except Exception as e:
             logger.warning(f"Zero-shot check warning: {e}")
 
-        # 3. Local Model Check
         if self.model is None:
             return 1
 
@@ -95,17 +93,16 @@ class RumorAnalyzer:
         
         score = float(severity)
 
-        # --- Panic Score (Max 4.0) ---
         fear_count = sum(1 for c in social_feed if "Fear" in c.get('stance', ''))
         total_comments = len(social_feed)
         fear_ratio = 0.0
         
         if total_comments > 0:
             fear_ratio = fear_count / total_comments
-            # Panic Multiplier
+            
             score += (fear_ratio * 4.0)
 
-        # --- Fact Check Modifier ---
+        
         status = verification.get('status', 'Unverified')
         
         if status == "Unverified":
@@ -113,13 +110,10 @@ class RumorAnalyzer:
         elif status == "Verified":
             pass 
         elif status == "Debunked":
-            # --- HYSTERIA LOCK ---
-            # If Severity is High (4+) OR Panic is High (>50%), 
-            # we IGNORE the "Debunked" status.
             if severity >= 4: 
                 logger.info("⚠️ Hysteria Lock Active: High Severity prevents score drop.")
-                score -= 0.5 # Minimal deduction for "Debunked" if it's a bomb
+                score -= 0.5 
             else:
-                score -= 5.0 # Low severity + Debunked = Zero Threat
+                score -= 5.0 
 
         return round(max(0, min(10, score)), 1)
