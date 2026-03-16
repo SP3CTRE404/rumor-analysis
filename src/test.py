@@ -5,7 +5,16 @@ import time
 # Ensure we can find the src modules
 sys.path.append(os.path.join(os.getcwd(), "src"))
 
-print(" Importing Modules...")
+# ANSI Colors for a professional terminal look
+RED = "\033[91m"
+GREEN = "\033[92m"
+YELLOW = "\033[93m"
+BLUE = "\033[94m"
+BOLD = "\033[1m"
+END = "\033[0m"
+
+print(f"{BOLD}{BLUE}Initializing Digital Twin Nexus Engine...{END}")
+
 try:
     from analyzer import RumorAnalyzer
     from fact_checker import FactChecker
@@ -13,117 +22,135 @@ try:
     from simulation import RumorSimulation
     from stance_analyzer import StanceAnalyzer
 except ImportError:
-    print(" Error: Run this from the project root.")
+    print(
+        f"{RED}Error: Project structure not found. Ensure you are in the project root.{END}"
+    )
     sys.exit(1)
 
 
 def main():
-    print("\n" + "=" * 60)
-    print("    BACKEND LIVE MONITORING MODE")
-    print("=" * 60)
+    print("\n" + "=" * 70)
+    print(f"{BOLD}   AMITY UNIVERSITY: MAJOR PROJECT TECHNICAL DEMONSTRATION{END}")
+    print(f"{BOLD}   Topic: Agentic AI Rumor Analysis using Hysteria Modeling{END}")
+    print("=" * 70)
 
     # --- 1. INITIALIZATION ---
     try:
-        print("   [1/5] Loading AI Engines... (This may take 10-20s)")
-        brain = RumorAnalyzer()  # CPU
-        verifier = FactChecker()  # CPU
-        analyst = StanceAnalyzer()  # CPU
-        body = RumorSimulation()
-        crowd = CommentGenerator()  # GPU
-        print("  Engines Ready.\n")
+        print(f"{YELLOW}[1/5] Loading Transformer Models to Memory...{END}")
+        brain = RumorAnalyzer()  # RoBERTa
+        verifier = FactChecker()  # RAG (Flan-T5 + DDG)
+        analyst = StanceAnalyzer()  # Twitter-RoBERTa
+        body = RumorSimulation()  # SIR Logic
+        crowd = CommentGenerator()  # TinyLlama-1.1B
+        print(f"{GREEN}All AI Engines Loaded and Optimized (VRAM managed).{END}\n")
     except Exception as e:
-        print(f" Error: {e}")
+        print(f"{RED}Initialization Error: {e}{END}")
         return
 
-    # INPUT
-    TEST_TEXT = "Vidhi and I are having a child."
+    # --- 2. INTERACTIVE INPUT ---
+    print(f"{BOLD}Awaiting Rumor Input for Analysis...{END}")
+    TEST_TEXT = input(f"{BLUE}Enter the rumor text to analyze: {END}")
 
-    print(f" INPUT RECEIVED: '{TEST_TEXT}'\n")
+    if not TEST_TEXT:
+        print("No input provided. Exiting.")
+        return
 
-    # --- 2. LIVE EXECUTION ---
+    print("\n" + "-" * 40)
+    print(f"{BOLD}LIVE COGNITIVE PIPELINE EXECUTION{END}")
+    print("-" * 40)
 
-    # STEP A: SEVERITY
-    print(">> [MODULE 1] Running Severity Analysis (RoBERTa)...")
+    # STEP A: SEVERITY QUANTIFICATION
+    print(f"{BOLD}>> [PHASE I] Severity Quantification (RoBERTa){END}")
     start = time.time()
     severity = brain.get_severity_score(TEST_TEXT)
     duration = time.time() - start
 
-    # IMMEDIATE PRINT
-    print(f"    RESULT: Severity Level {severity}/5")
-    if severity >= 4:
-        print("     ALERT: High Threat Detected")
-    else:
-        print("     INFO: Low/Medium Priority")
-    print(f"   (Latency: {duration:.2f}s)\n")
+    color = RED if severity >= 4 else (YELLOW if severity >= 2 else GREEN)
+    print(f"   RESULT: {color}Severity Level {severity}/5.0{END}")
+    print(f"   (Algorithm: Fine-tuned Transfer Learning | Latency: {duration:.2f}s)\n")
 
-    # STEP B: FACT CHECK
-    print(">> [MODULE 2] Verifying Truth (Flan-T5)...")
+    # STEP B: RAG FACT CHECK
+    print(f"{BOLD}>> [PHASE II] RAG Evidence Retrieval (Flan-T5 + DDG){END}")
     start = time.time()
     fact_check = verifier.verify_rumor(TEST_TEXT)
     duration = time.time() - start
 
-    # IMMEDIATE PRINT
     status = fact_check["status"]
-    print(f"    RESULT: Verdict is '{status.upper()}'")
-    print(f"   ℹ️  Confidence: {fact_check['reliability']}")
+    verdict_color = (
+        GREEN if status == "Verified" else (RED if status == "Debunked" else YELLOW)
+    )
+    print(f"   RESULT: Verdict is {verdict_color}{status.upper()}{END}")
+    print(f"   ℹ️  Reliability Score: {fact_check['reliability']:.2f}")
     print(f"   (Latency: {duration:.2f}s)\n")
 
-    # STEP C: CROWD GENERATION
-    print(">> [MODULE 3] Generating Synthetic Crowd (TinyLlama)...")
-    print("   ... Hallucinating 50 unique user reactions (Please Wait) ...")
+    # STEP C: AGENTIC CROWD GENERATION
+    print(f"{BOLD}>> [PHASE III] Agentic Digital Twin Simulation (TinyLlama-1.1B){END}")
+    print(f"   Generating 50 synthetic user personas and reactions...")
     start = time.time()
-
     raw_comments = crowd.generate_comments(TEST_TEXT, count=50)
     duration = time.time() - start
-
-    # IMMEDIATE PRINT
-    print(f"    RESULT: Successfully generated {len(raw_comments)} comments.")
+    print(f"   RESULT: Successfully generated {len(raw_comments)} agent responses.")
     print(f"   (Latency: {duration:.2f}s)\n")
 
-    # STEP D: STANCE ANALYSIS
-    print(">> [MODULE 4] Analyzing Crowd Sentiment (RoBERTa)...")
+    # STEP D: STANCE & FEAR ANALYSIS
+    print(f"{BOLD}>> [PHASE IV] Crowd Stance Analysis (Twitter-RoBERTa){END}")
     start = time.time()
     analyzed_comments = analyst.analyze_stance(raw_comments)
     duration = time.time() - start
 
-    # Calculate Stats
     fear_count = sum(1 for c in analyzed_comments if "Fear" in c["stance"])
-    support_count = sum(1 for c in analyzed_comments if "Supportive" in c["stance"])
-    neutral_count = sum(1 for c in analyzed_comments if "Neutral" in c["stance"])
+    fear_ratio = fear_count / len(analyzed_comments) if analyzed_comments else 0
 
-    # IMMEDIATE PRINT
-    print("    RESULT: Crowd Breakdown:")
-    print(f"      -  Fear/Panic:   {fear_count} users")
-    print(f"      -  Supportive:   {support_count} users")
-    print(f"      -  Neutral:      {neutral_count} users")
-    print(f"   (Latency: {duration:.2f}s)\n")
+    print(
+        f"   RESULT: Fear Ratio Detected: {RED if fear_ratio > 0.5 else GREEN}{fear_ratio:.2%}{END}"
+    )
+    print(f"   (Inference Speed: ~{duration / 50:.4f}s per agent)\n")
 
-    # STEP E: SIMULATION
-    print(">> [MODULE 5] Running Viral Simulation (SIR Model)...")
+    # STEP E: VIRAL SIMULATION
+    print(f"{BOLD}>> [PHASE V] Network Virality Prediction (SIR Model){END}")
     sim_data = body.run(severity)
-    print("    RESULT: Prediction Complete.")
-    print(f"      - Peak Infection: {sim_data['peak_infection']} people")
-    print(f"      - Time to Peak:   {sim_data['time_to_peak']:.1f} hours\n")
+    print(
+        f"   RESULT: Peak Infection Predicted at {BOLD}{sim_data['peak_infection']}{END} nodes."
+    )
+    print(f"   (Time to Peak: {sim_data['time_to_peak']:.1f} hours)\n")
 
-    # --- 3. FINAL AGGREGATION ---
-    print("=" * 60)
-    print("    FINAL THREAT REPORT")
-    print("=" * 60)
+    # --- 3. FINAL THREAT REPORT & HYSTERIA LOCK ---
+    print("=" * 70)
+    print(f"{BOLD}FINAL COMPOSITE THREAT REPORT{END}")
+    print("=" * 70)
 
-    # Calculate Score
-    score = severity * 2
-    if len(analyzed_comments) > 0 and (fear_count / len(analyzed_comments)) > 0.5:
-        score += 1
+    # SCORING LOGIC FEATURING THE HYSTERIA LOCK (CLO 4)
+    base_score = severity * 2
+    panic_modifier = 2 if fear_ratio > 0.5 else 0
+
+    # The Lock Mechanism
+    penalty = 0
+    lock_engaged = False
     if fact_check["status"] == "Debunked":
-        score -= 1 if severity >= 4 else 3
-    final_score = max(0, min(10, score))
+        if severity >= 4:
+            penalty = 0.5  # HYSTERIA LOCK: High severity prevents score drop
+            lock_engaged = True
+        else:
+            penalty = 5.0  # Normal recovery
 
-    print(f"THREAT INDEX: {final_score}/10")
-    print("-" * 30)
-    print("LIVE FEED SAMPLE (Top 3):")
+    final_score = max(0, min(10, base_score + panic_modifier - penalty))
+
+    print(
+        f"COMPOSITE THREAT INDEX: {RED if final_score > 7 else YELLOW}{final_score}/10{END}"
+    )
+
+    if lock_engaged:
+        print(
+            f"{RED}{BOLD}⚠️ [LOCK] HYSTERIA LOCK ENGAGED:{END} High severity prevents debunking-based recovery."
+        )
+
+    print("-" * 40)
+    print(f"{BOLD}REPRESENTATIVE AGENT SAMPLES:{END}")
     for i, c in enumerate(analyzed_comments[:3]):
-        print(f"{i + 1}. [{c['stance'][0]}] {c['text'][:80]}...")
-    print("-" * 30)
+        st_color = RED if "Fear" in c["stance"] else GREEN
+        print(f" {i + 1}. {st_color}[{c['stance']}]{END} {c['text'][:85]}...")
+    print("-" * 40)
+    print(f"{GREEN}Analysis Complete. Ready for Panel Review.{END}")
 
 
 if __name__ == "__main__":
