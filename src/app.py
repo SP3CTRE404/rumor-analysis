@@ -13,9 +13,7 @@ logger = logging.getLogger(__name__)
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 try:
-    print("\n" + "="*60)
-    print("   🔌 INITIALIZING DIGITAL TWIN SERVER")
-    print("="*60)
+    pass
     
     from analyzer import RumorAnalyzer
     from simulation import RumorSimulation
@@ -29,10 +27,10 @@ try:
     body = RumorSimulation()     
     crowd = CommentGenerator()   
     
-    print("   ✅ SYSTEM READY: API listening on port 5000\n")
+    pass
 
 except Exception as e:
-    logger.error(f"❌ CRITICAL LOAD ERROR: {e}")
+    logger.error(f"CRITICAL LOAD ERROR: {e}")
     sys.exit(1)
 
 app = Flask(__name__)
@@ -48,7 +46,7 @@ def analyze_rumor():
         if not text:
             return jsonify({'error': 'No text provided'}), 400
 
-        print(f"📨 NEW REQUEST: '{text}'")
+        pass
 
         severity = brain.get_severity_score(text)
         
@@ -62,7 +60,7 @@ def analyze_rumor():
 
         final_score = brain.calculate_threat_score(severity, verification, feed)
         
-        print(f"🚩 FINAL THREAT INDEX: {final_score}/10\n")
+        pass
 
         response = {
             "status": "success",

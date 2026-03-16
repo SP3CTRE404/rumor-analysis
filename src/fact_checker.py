@@ -10,18 +10,14 @@ logger = logging.getLogger(__name__)
 class FactChecker:
     def __init__(self):
         logger.info("Loading Fact-Checker Brain (google/flan-t5-base)...")
-        # CPU is fine for this, it's small and fast
         self.pipe = pipeline(
             "text-generation", model="google/flan-t5-base", device_map="auto"
         )
-        # Initialize the search tool with the new class
         self.search_tool = DDGS()
-        logger.info("✅ RAG Fact Checker Loaded (with DuckDuckGo)")
+        logger.info("RAG Fact Checker Loaded (with DuckDuckGo)")
 
     def search_web(self, query):
-        """
-        Performs a real-time web search to get ground truth.
-        """
+     
         try:
             # Search for news specifically
             results = self.search_tool.text(f"{query} news", max_results=3)
@@ -36,11 +32,9 @@ class FactChecker:
             return "Search unavailable."
 
     def verify_rumor(self, text):
-        """
-        RAG Pipeline: Search -> Retrieve -> Reason -> Verdict
-        """
+       
         # 1. Retrieve Evidence
-        logger.info(f"🔍 Searching web for: '{text}'...")
+        logger.info(f"Searching web for: '{text}'...")
         evidence = self.search_web(text)
 
         # 2. Construct RAG Prompt
@@ -57,7 +51,7 @@ class FactChecker:
             output = self.verifier(prompt, max_length=20)[0]["generated_text"]
             cleaned_output = output.lower().strip()
 
-            logger.info(f"📝 LLM Output: {cleaned_output}")
+            logger.info(f"LLM Output: {cleaned_output}")
 
             # 4. Map to System Status
             if (

@@ -28,9 +28,9 @@ class RumorAnalyzer:
                 self.model = RobertaForSequenceClassification.from_pretrained(self.model_path)
                 
                 self.model.to(self.device)
-                logger.info("✅ Local Severity Model loaded")
+                logger.info("Local Severity Model loaded")
             else:
-                logger.warning(f"⚠️ Model not found at {self.model_path}. Using default weights.")
+                logger.warning(f"Model not found at {self.model_path}. Using default weights.")
                 self.model = None
 
             logger.info("Loading Zero-Shot Security Layer...")
@@ -39,7 +39,7 @@ class RumorAnalyzer:
                 model="facebook/bart-large-mnli", 
                 device=-1
             )
-            logger.info("✅ Security Layer loaded")
+            logger.info("Security Layer loaded")
 
         except Exception as e:
             logger.error(f"Failed to load models: {e}")
@@ -50,7 +50,7 @@ class RumorAnalyzer:
         text_lower = text.lower()
         for t in triggers:
             if t in text_lower:
-                logger.info(f"⚠️ Keyword Override Triggered: '{t}' found.")
+                logger.info(f"Keyword Override Triggered: '{t}' found.")
                 return 5
         return None
 
@@ -111,7 +111,7 @@ class RumorAnalyzer:
             pass 
         elif status == "Debunked":
             if severity >= 4: 
-                logger.info("⚠️ Hysteria Lock Active: High Severity prevents score drop.")
+                logger.info("Hysteria Lock Active: High Severity prevents score drop.")
                 score -= 0.5 
             else:
                 score -= 5.0 

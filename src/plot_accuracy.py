@@ -10,36 +10,33 @@ import time
 import torch
 import re
 
-# --- CONFIGURATION ---
 MODEL_PATH = "model/sentiment_model/rumor_severity_model"
 DATA_PATH = "dataset/pheme_data.csv"
 SAMPLE_SIZE = 200  # Keeping it fast
 OUTPUT_FILE = "plot_system_accuracy.png"
 
-# Setup Plot Style
 plt.style.use('seaborn-v0_8-whitegrid')
 sns.set_palette("viridis")
 
 # 1. Load Data
 if not os.path.exists(DATA_PATH):
-    print(f"❌ Error: File not found at {DATA_PATH}")
+    pass
     exit(1)
 
-print(f"📂 Loading dataset from {DATA_PATH}...")
+pass
 df = pd.read_csv(DATA_PATH)
 
-# Auto-detect label/text columns
 text_col = 'text' if 'text' in df.columns else df.columns[0]
 label_col = 'label' if 'label' in df.columns else df.columns[-1]
 if 'is_rumor' in df.columns: label_col = 'is_rumor'
 
 if len(df) > SAMPLE_SIZE:
-    print(f"✂️ Sampling {SAMPLE_SIZE} random rows for analysis...")
+    pass
     df = df.sample(n=SAMPLE_SIZE, random_state=42)
 
 # 2. Initialize Model (GPU + Patch)
 try:
-    print("🔌 Initializing System Core...")
+    pass
     analyzer = RumorAnalyzer(model_path=MODEL_PATH)
     
     # GPU Override
@@ -47,7 +44,7 @@ try:
         analyzer.device = torch.device("cuda")
         if analyzer.model: analyzer.model.to(analyzer.device)
         analyzer.security_classifier = pipeline("zero-shot-classification", model="facebook/bart-large-mnli", device=0)
-        print(f"⚡ GPU Activated: {torch.cuda.get_device_name(0)}")
+        pass
     
     # Smart Keyword Patch
     def smart_keyword_override(text):
@@ -60,11 +57,11 @@ try:
     analyzer._keyword_override = smart_keyword_override
 
 except Exception as e:
-    print(f"❌ Init Error: {e}")
+    pass
     exit(1)
 
 # 3. Get Raw Scores
-print(f"\n🚀 Calculating Threat Scores for {len(df)} samples...")
+pass
 raw_scores = []
 true_labels = [int(x) for x in df[label_col].tolist()]
 start_time = time.time()
@@ -73,14 +70,14 @@ for i, text in enumerate(df[text_col].astype(str)):
     try:
         score = analyzer.get_severity_score(text)
         raw_scores.append(score)
-        if i % 50 == 0: print(f"   Processed {i}...", end='\r')
+        if i % 50 == 0: pass
     except:
         raw_scores.append(0)
 
-print(f"\n✅ Calculation Complete ({time.time() - start_time:.2f}s)")
+pass
 
 # 4. Sensitivity Analysis (The "Research" Part)
-print("\n📊 Computing Accuracy across all Thresholds...")
+pass
 thresholds = np.linspace(0, 5, 50) # Test 50 different points from 0 to 5
 accuracies = []
 recalls = []
@@ -129,9 +126,4 @@ ax1.legend(lines_1 + lines_2, labels_1 + labels_2, loc='center right', frameon=T
 
 plt.tight_layout()
 plt.savefig(OUTPUT_FILE)
-print(f"\n✨ Comparison Graph saved as '{OUTPUT_FILE}'")
-print(f"\nFinal Statistics at Optimal Threshold ({best_threshold:.1f}):")
-print(f"--------------------------------------------------")
-print(f"Total Accuracy:  {best_acc*100:.1f}%")
-print(f"System Recall:   {best_rec*100:.1f}% (Priority Metric)")
-print(f"--------------------------------------------------")
+pass

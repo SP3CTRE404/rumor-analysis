@@ -13,8 +13,6 @@ BLUE = "\033[94m"
 BOLD = "\033[1m"
 END = "\033[0m"
 
-print(f"{BOLD}{BLUE}Initializing Digital Twin Nexus Engine...{END}")
-
 try:
     from analyzer import RumorAnalyzer
     from fact_checker import FactChecker

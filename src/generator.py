@@ -13,7 +13,7 @@ class CommentGenerator:
         self.device = 0 if torch.cuda.is_available() else -1
         model_id = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
         
-        logger.info(f"⚡ Loading LLM ({model_id}) on Device: {self.device}...")
+        logger.info(f"Loading LLM ({model_id}) on Device: {self.device}...")
         
         self.generator = pipeline(
             "text-generation", 
@@ -21,11 +21,11 @@ class CommentGenerator:
             model_kwargs={"dtype": torch.float16}, 
             device=self.device
         )
-        logger.info("✅ TinyLlama Loaded Successfully.")
+        logger.info("TinyLlama Loaded Successfully.")
 
     def generate_comments(self, rumor_text, count=50):
         comments = []
-        logger.info(f"🧠 Generating target {count} comments for: '{rumor_text}'")
+        logger.info(f"Generating target {count} comments for: '{rumor_text}'")
 
         batch_size = 5
         
@@ -80,5 +80,5 @@ class CommentGenerator:
             except Exception as e:
                 logger.error(f"Batch generation failed: {e}")
 
-        logger.info(f"✅ Generated {len(comments)} total comments.")
+        logger.info(f"Generated {len(comments)} total comments.")
         return comments
