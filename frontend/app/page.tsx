@@ -29,7 +29,7 @@ export default function HomePage() {
           <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary/10 border border-primary/20">
             <NetworkIcon className="w-5 h-5 text-primary" />
           </div>
-          <span className="text-lg font-semibold text-foreground">Digital Twin</span>
+          <span className="text-lg font-semibold text-foreground">Digital Twin System for Rumor Analysis</span>
         </div>
       </header>
 
@@ -39,7 +39,7 @@ export default function HomePage() {
           {/* Title Section */}
           <div className="mb-12">
             <p className="text-primary text-sm font-medium tracking-wide uppercase mb-4">
-              Agentic AI Analysis
+              Rumor Analysis
             </p>
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6 text-balance leading-tight">
               Digital Twin for Rumour Analysis
@@ -87,7 +87,7 @@ export default function HomePage() {
                   Analyzing...
                 </span>
               ) : (
-                "Analyze Rumour"
+                "Analyze Rumor"
               )}
             </Button>
           </form>
