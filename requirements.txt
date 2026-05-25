@@ -1,0 +1,15 @@
+flask
+flask-cors
+torch
+transformers
+duckduckgo_search
+accelerate
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+sentencepiece
+scipy
+jupyter
+ipykernel
